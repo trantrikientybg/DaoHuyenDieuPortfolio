@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+# reference & raw source assets (images already copied to public/images/)
+ref/
+shanshui-ref/
+portfolio-assets/
+*.log
+.DS_Store
+Thumbs.db

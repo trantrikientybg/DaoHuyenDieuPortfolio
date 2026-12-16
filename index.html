@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>玄妙 • Đào Huyền Diệu — Digital Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FDF9F3' stroke='%23C9A96E' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='17' fill='%23A85D5B' font-family='serif'%3E%E7%8E%84%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Digital Portfolio của Đào Huyền Diệu (玄妙) — Sinh viên ngành Ngôn ngữ Trung Quốc, Trường Đại học Ngoại ngữ – ĐHQGHN." />
+
+  <!-- Google Fonts chuẩn tiếng Việt + chữ Hán -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <!-- Nền tranh thủy mặc WebGL2 từ Shanshui (cố định toàn màn hình) -->
+  <canvas id="shanshui-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lớp phủ kem ấm dịu tăng độ tương phản đọc chữ (Tab 1–4) -->
+  <div class="paper-veil" aria-hidden="true"></div>
+
+  <!-- Lớp phủ gradient nâu tím đậm bán trong suốt riêng cho Tab 5 – Liên hệ -->
+  <div class="contact-veil" aria-hidden="true"></div>
+
+  <!-- Lớp sương mực loang đồng bộ cùng WebGL2 Shanshui khi chuyển Tab -->
+  <div id="scene-mist-sweep" class="scene-mist-sweep" aria-hidden="true"></div>
+
+  <!-- Lớp cánh hoa đào hồng rơi chậm nhẹ -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Thanh điều hướng cố định trên cùng -->
+  <header class="navbar" role="banner">
+    <div class="navbar__inner">
+      <button type="button" id="navbar-brand" class="navbar__brand" aria-label="Về trang Mở đầu — Huyền Diệu">
+        <img
+          src="./images/logo-truong.jpg"
+          alt="Logo Trường Đại học Ngoại ngữ – ĐHQGHN (ULIS)"
+          class="navbar__logo"
+        />
+        <span class="navbar__title">
+          <span class="navbar__hanzi">玄妙</span>
+          <span class="navbar__dot" aria-hidden="true">•</span>
+          <span class="navbar__name">Huyền Diệu</span>
+        </span>
+      </button>
+
+      <div class="navbar__right">
+        <nav aria-label="Điều hướng chính">
+          <ul id="navbar-menu" class="navbar__menu" role="tablist"></ul>
+        </nav>
+
+        <div class="navbar__actions">
+          <button
+            type="button"
+            id="btn-petals"
+            class="icon-btn icon-btn--petal"
+            title="Bật/tắt hiệu ứng hoa đào rơi"
+            aria-label="Bật hoặc tắt hiệu ứng hoa đào rơi"
+            aria-pressed="true"
+          ></button>
+
+          <button
+            type="button"
+            id="btn-audio"
+            class="icon-btn"
+            title="Bật âm thanh cổ phong"
+            aria-label="Bật hoặc tắt âm thanh cổ phong"
+            aria-pressed="false"
+          ></button>
+
+          <button
+            type="button"
+            id="btn-menu"
+            class="icon-btn navbar__hamburger"
+            title="Mở menu điều hướng"
+            aria-label="Mở menu điều hướng"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Menu di động" aria-hidden="true">
+    <div class="mobile-drawer__head">
+      <span class="navbar__title">
+        <span class="navbar__hanzi">玄妙</span>
+        <span class="navbar__dot" aria-hidden="true">•</span>
+        <span class="navbar__name">Huyền Diệu</span>
+      </span>
+      <button type="button" id="btn-close-drawer" class="icon-btn" aria-label="Đóng menu"></button>
+    </div>
+    <ul id="mobile-drawer-list" class="mobile-drawer__list"></ul>
+  </aside>
+
+  <!-- Khung chứa 5 Tab độc lập (không cuộn dài 1 lèo) -->
+  <main class="stage-shell">
+    <div id="tab-viewport" class="tab-viewport"></div>
+  </main>
+
+  <!-- Modal "Xem chi tiết báo cáo" (viền vàng đồng + góc khung tranh cổ) -->
+  <div
+    id="report-modal"
+    class="report-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="report-modal-title"
+    aria-hidden="true"
+  >
+    <div id="report-modal-backdrop" class="report-modal__backdrop"></div>
+    <div class="report-modal__dialog">
+      <span class="xuan-corners" aria-hidden="true"></span>
+      <div class="report-modal__header">
+        <div>
+          <span id="report-modal-badge" class="sage-pill"></span>
+          <h2 id="report-modal-title" class="report-modal__title"></h2>
+          <p id="report-modal-sub" class="report-modal__sub"></p>
+        </div>
+        <button
+          type="button"
+          id="report-modal-close-top"
+          class="icon-btn"
+          aria-label="Đóng cửa sổ báo cáo"
+        ></button>
+      </div>
+
+      <div id="report-modal-body" class="report-modal__body"></div>
+
+      <div class="report-modal__footer">
+        <span id="report-modal-file" class="report-modal__file"></span>
+        <button type="button" id="report-modal-close-foot" class="btn-primary">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thông báo nhẹ -->
+  <div id="toast-notice" class="toast-notice" role="status" aria-live="polite"></div>
+
+  <!-- Nhãn nhỏ góc dưới phải hiển thị tên bức thủy mặc hiện tại -->
+  <div class="scene-hud" aria-hidden="true">
+    <span id="scene-hud-zh" class="scene-hud__zh">幽谷翠竹</span>
+    <span class="scene-hud__sep">•</span>
+    <span id="scene-hud-vi">U Cốc Thúy Trúc</span>
+  </div>
+
+  <script type="module" src="/src/portfolio/app.js"></script>
+</body>
+</html>
